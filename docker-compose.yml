@@ -9,6 +9,9 @@ services:
     image: postgres:17-alpine
     container_name: altar-db
     restart: unless-stopped
+    # Memory ceiling, so a runaway here cannot take memory from the other sites on the server
+    # (about 45 MB in use on 2026-11-26).
+    mem_limit: ${DB_MEMORY_LIMIT:-1g}
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-altar}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-altar_dev_password}
@@ -32,6 +35,9 @@ services:
       dockerfile: docker/api.Dockerfile
     container_name: altar-api
     restart: unless-stopped
+    # Memory ceiling, so a runaway here cannot take memory from the other sites on the server
+    # (about 120 MB in use on 2026-11-26).
+    mem_limit: ${API_MEMORY_LIMIT:-1g}
     depends_on:
       db:
         condition: service_healthy
@@ -73,6 +79,9 @@ services:
       dockerfile: docker/web.Dockerfile
     container_name: altar-web
     restart: unless-stopped
+    # Memory ceiling, so a runaway here cannot take memory from the other sites on the server
+    # (about 16 MB in use on 2026-11-26).
+    mem_limit: ${WEB_MEMORY_LIMIT:-256m}
     depends_on:
       api:
         condition: service_healthy
